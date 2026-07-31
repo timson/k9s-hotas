@@ -1,0 +1,103 @@
+# This is illustrative. VKB firmware profiles can expose hats as either hats
+# or ordinary buttons, so prefer k9s-hotas calibrate over copying these IDs.
+version: 1
+
+device:
+  index: 0
+  nameContains: VKB
+  # guid: 03000000...
+
+repeat:
+  delayMs: 350
+  intervalMs: 90
+
+resources:
+  - ns
+  - po
+  - dp
+  - sts
+  - ds
+  - svc
+  - ing
+  - cm
+  - secret
+  - job
+  - cj
+  - node
+
+bindings:
+  hat.0.up:
+    action: nav.up
+    repeat: true
+  hat.0.down:
+    action: nav.down
+    repeat: true
+  hat.0.left:
+    action: view.back
+  hat.0.right:
+    action: item.open
+  button.0:
+    action: item.mark
+  button.1:
+    action: resource.previous
+  button.2:
+    action: resource.next
+  button.3:
+    action: page.up
+    repeat: true
+  button.4:
+    action: page.down
+    repeat: true
+
+k9s:
+  binary: k9s
+  args: []
+
+# Mutation controls require both enabled: true here and --allow-mutations on
+# the run command. Leave this false until the real controller mapping is verified.
+mutations:
+  enabled: false
+
+# Set axis after identifying it with the probe command. resource.scale opens
+# k9s's native Scale form; throttle movement then replaces its Replicas field.
+scale:
+  # axis: 0
+  invert: false
+  minRaw: -32768
+  maxRaw: 32767
+  hysteresis: 0.001
+  allowZero: false
+  defaultProfile: auto
+  auto:
+    discoverHPA: true
+    minReplicas: 1
+    maxReplicas: 10
+    kubectl: kubectl
+    timeoutMs: 2000
+  profiles:
+    - {name: "10", minReplicas: 1, maxReplicas: 10}
+    - {name: "100", minReplicas: 1, maxReplicas: 100}
+    - {name: "1000", minReplicas: 1, maxReplicas: 1000, requireAdmin: true}
+    - {name: "10000", minReplicas: 1, maxReplicas: 10000, requireAdmin: true}
+
+# Example mutation bindings to add after calibration:
+#
+#   button.20:
+#     action: mode.safe
+#   button.21:
+#     action: mode.operate
+#   button.22:
+#     action: mode.admin
+#   button.30:
+#     action: resource.restart
+#   button.31:
+#     action: resource.scale
+#   button.33:
+#     action: scale.profile.previous
+#   button.34:
+#     action: scale.profile.next
+#   button.35:
+#     action: scale.profile.auto
+#   button.32:
+#     action: resource.delete
+#     holdMs: 1500

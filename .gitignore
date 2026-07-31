@@ -1,0 +1,13 @@
+/bin/
+/dist/
+/stecs.yaml
+/*.local.yaml
+/.DS_Store
+/.idea/
+/.vscode/
+coverage.out
+coverage.html
+*.prof
+*.test
+*.log
+*.recording.jsonl
